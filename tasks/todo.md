@@ -5,95 +5,49 @@
 **Plan:** `tasks/plan.md` - the milestones this ledger was cut from; it supersedes `docs/IMPLEMENTATION_PLAN.md`, kept in `docs/` as the dated source record.
 **Project gate** (from `AGENTS.md` Commands and `NOW.md` Gates, not per feature): `npm ci` -> `npx tsc --noEmit` -> `npm run lint` -> `npm run build` -> `npm run format:check`, then a browser pass on `next start` at 1440 and 360.
 
-**Migration exception (2026-11-15):** F-01-F-09 came from a JSON that named no per-feature command. They carry `Verify: -` and are unresolved against `shipwright/AGENTS.md` Gates until a command is recorded for each.
+**Closed records:** 24 closed tasks live in `HISTORY.md` as `M-01`–`M-24`; the 2026-11-15 migration exception for F-01–F-09 (`Verify: -`) is preserved there. This ledger keeps open tasks and one-line pointers.
 
-- [x] **F-01** - App shell: pinned Next.js, TypeScript, Tailwind, lint and format
-    - Acceptance: package.json pins Next 16.4.3/React 19.3.0/Tailwind 4.3.3; tsconfig strict; eslint flat config; prettier with 4-space project habit; dev script uses port 3001.
-    - Verify: -
-    - Files: -
-- [x] **F-02** - Self-hosted Geist Sans + Geist Mono
-    - Acceptance: Fonts load from the geist npm package, never fonts.googleapis.com; dev HTML and network evidence show no Google Fonts request.
-    - Verify: -
-    - Files: -
-- [x] **F-03** - Root layout, metadata and brand tokens
-    - Acceptance: layout.tsx carries Daniel's title template, description and Open Graph base with no invented domain/email; globals.css defines #F5F3EE/#1B211F/#508478 tokens and focus-visible + reduced-motion rules.
-    - Verify: -
-    - Files: -
-- [x] **F-04** - Home page
-    - Acceptance: Eyebrow, heading, intro, supporting line, primary CTA to /projects, secondary to /about, and a restrained project teaser; no borrowed koi/art motifs.
-    - Verify: -
-    - Files: -
-- [x] **F-05** - Desktop and mobile navigation
-    - Acceptance: Home/Projects/About only; keyboard reachable in order, visible focus, aria-current, mobile menu aria-expanded/controls and Escape close; prefers-reduced-motion respected.
-    - Verify: -
-    - Files: -
-- [x] **F-06** - Projects index at /projects
-    - Acceptance: All seven projects from typed data; visible status label on desktop and mobile; no unlaunched demo buttons or missing links.
-    - Verify: -
-    - Files: -
-- [x] **F-07** - Project detail at /projects/[slug]
-    - Acceptance: Context, role, approach, artifacts, outcome and current status rendered from data; story paragraphs shown once; placeholder media explicitly labelled; no invented metrics, screenshots or links; 404 for unknown slug.
-    - Verify: -
-    - Files: -
-- [x] **F-08** - About page
-    - Acceptance: Three-paragraph brand-doc draft, capabilities from the brand doc, only verified links; no fabricated contact details.
-    - Verify: -
-    - Files: -
-- [x] **F-09** - Quiet editorial polish
-    - Acceptance: Inline link treatment, consistent hairline/status system, cheap page-enter transition disabled under reduced motion, responsive 360/1440 layouts.
-    - Verify: -
-    - Files: -
-- [x] **F-10** - Quality gates and browser smoke test
-    - Acceptance: npm ci, npm run lint, npx tsc --noEmit and npm run build exit 0 on the final tree; every route checked at 1440 and 360 with keyboard order and reduced motion; evidence recorded in NOW.md.
-    - Verify: -
-    - Files: -
-- [x] **F-11** - Phase 0 launch: repo and Vercel production deploy
-    - Acceptance: ledger committed, `metadataBase` set to `https://danielosman.com`, repo public at `Daniel-Osman/portfolio`, Vercel project `portfolio` deploys production, and five live routes checked (200s, 404 for an unknown slug, no Google Fonts, no console errors, valid certificate).
-    - Verify: quoted 2026-11-19 in `NOW.md` and `docs/evidence.md`
-    - Files: `src/app/layout.tsx`, `NOW.md`, `docs/evidence.md`
-- [x] **F-13** - Contact form send path (`docs/CONTACT_SPEC.md`)
-    - Acceptance: `src/lib/contact-rules.ts` holds every rule once plus the pure `buildEmail`; `src/lib/contact-send.ts` holds the Resend call with an injectable `fetch`; `src/app/api/contact/route.ts` runs on Node, parses JSON and form-encoded (non-object JSON, non-scalar field or malformed body → `400 bad_request`; first value per key), checks honeypot then fill time then throttle then fields then env, drops honeypot and non-integer/sub-2.5 s posts as an identical `200` with jittered timing and zero sends, throttles 5 per 10 minutes per IP (`x-real-ip`, else last `x-forwarded-for` hop, else `unknown`; prune and cap; best-effort comment), returns `400` with per-field errors, `429` when throttled, `503` for each missing env var and `502` on upstream rejection, timeout or network error, and calls `https://api.resend.com/emails` with `fetch` only — `reply_to` the visitor, subject `New enquiry — <name> — <topic>`, labelled text and escaped HTML; `.env.example` lists the three names with no values and `.env*` stays ignored.
-    - Verify: `npx tsc --noEmit`, `npm run lint`; a Node script with a fake `fetch` asserting exact payload, success, network failure and abort; on `next start`: JSON and form-encoded `400`, boundary values, both silent drops answering `200` with the key absent (no send attempted), `429` on the sixth call, `503` per missing env var, `502` against Resend with a wrong key.
-    - Files: `src/lib/contact-rules.ts`, `src/app/api/contact/route.ts`, `.env.example`, `.gitignore`.
-- [x] **F-14** - `/contact` page, form and nav entry
-    - Acceptance: server page with metadata and the about-page measure, body outside the client guard; client code only for the nav switch and the form; all eight fields with the stated rules; explicit labels, radio `fieldset`/`legend`, honeypot out of the tab order and unannounced (honeypot and timer exempt from the visible-label rule); inline errors with `aria-describedby`/`aria-invalid`, one `role="status"` region announcing errors, success and failure, focus moved to the first invalid control; submit waits out the 2.5 s gate, guards double send, keeps typed values on every failure; success copy verbatim; distinct honest copy for `503`/`502`/network, timeout, `429` and unstructured `400`, with the `mailto:` link and its wording only when `CONTACT_TO` parses; visible focus, keyboard order, no shift at 360 px; privacy line; reduced motion honoured; no analytics or third-party script; `contact` is the fourth nav item on desktop and mobile.
-    - Verify: `npx tsc --noEmit`, `npm run lint`, `npm run build`, `npm run format:check`, `next start` at 1440 and 360.
-    - Files: `src/app/contact/page.tsx`, `src/app/components/site-nav.tsx`, `src/app/components/contact-form.tsx`, `src/app/components/top-nav.tsx`, `src/app/components/mobile-nav.tsx`.
-- [x] **F-15** - Contact Phase 1 ship: branch, push, Vercel preview
-    - Acceptance: gates green on the final tree, evidence recorded, committed on a branch and pushed, a preview deployment (not promoted, and no push to `main`, which builds production) whose `/contact` answers; `NOW.md` names the env vars Daniel must add and what stays unproven.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` — `192cbe4` on `contact/phase-1`, `vercel deploy` → `dpl_d8g8mmvbg` (preview, Ready), `/contact` 200 and `/api/contact` 503 through `vercel curl`.
-    - Superseded 2026-11-20 by F-17: the branch merged to `main` as `a4dfd8e` and delivery was proven live.
-    - Files: `NOW.md`, `tasks/todo.md`, `docs/evidence.md`.
-- [x] **F-16** - Remove the shared page loop from the four top-level pages
-    - Acceptance: `src/app/components/page-nav.tsx` deleted; `PageNav` and its import gone from `src/app/page.tsx`, `src/app/components/about-view.tsx`, `src/app/contact/page.tsx`, and from both branches of `src/app/components/projects-view.tsx`; the projects desktop layout restored to its pre-`332671a` state (`main` `flex h-full flex-col justify-center pt-12`, `DesktopStrip` direct, no `max-w-[56rem]`/`pb-8` block, tile `h-[min(62vh,42rem)]` with no media-height override); the project-to-project nav on `/projects/[slug]` untouched; the home hero `contact` link and the about sentence pointing at `/contact` kept; no `aria-label="Page navigation"` on `/`, `/projects`, `/about`, `/contact`; `/projects` has no horizontal overflow at 1440 and 360.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` — `0bb9a09` on `main`; tsc 0, lint 0, build 1 then 0, format:check 0; `dpl_ERucsag7BMvVwsPVV1Lj5AuwrDs7` Ready on `main`; five routes 200 on `https://danielosman.com`.
-    - Files: `src/app/page.tsx`, `src/app/components/{about-view,projects-view}.tsx`, `src/app/contact/page.tsx`, `NOW.md`, `tasks/todo.md`, `docs/evidence.md`.
-- [x] **F-17** - Contact Phase 1 merge and first real delivery
-    - Acceptance: `contact/phase-1` merged to `main`; the three env vars set in Vercel for Production and Preview; one real enquiry sent through the live form returns `{"ok":true}` and arrives in the inbox; `/api/contact` dynamic in production.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` — merge `a4dfd8e`; `https://danielosman.com/contact` live with `/api/contact` dynamic; live enquiry answered `{"ok":true}` and reached the inbox; Resend accepted a separate sender test for `hello@danielosman.com`.
-    - Files: `NOW.md`, `tasks/todo.md`, `docs/evidence.md`.
-- [x] **F-18** - Round pond fish pixels (`ca5395f` then `f0113ad`, `small:` path)
-    - Acceptance: `paint()` fills one arc per cell at radius `cell * 0.72` with the centre still snapped by `Math.round`; pellets stay square; no frame-cost regression beyond noise; fish bodies read solid at 1440 and 360. Superseded in part by `f0113ad`: the radius is now `cell * 0.62`, below the `cell/√2 ≈ 0.707` closing threshold, so the body reads as beaded dots on purpose; the snap and the square pellets still hold.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` R-02 — two radii tried, 0.72 then 0.62. On `ca5395f`: tsc 0, lint 0, build 0 on the first run, format:check 0; 0.634 ms vs 0.603 ms a frame at 1440, inside noise at 360; 12 enclosed pinholes at 0.72 against 23 at 0.71 and 39 at 0.70. On `f0113ad`: tsc 0, lint 0, build 0 on the first run, format:check 0; production Ready, build log `Commit: f0113ad`, aliased to `https://danielosman.com`, live home check at 1440 and 360.
-    - Files: `src/app/components/pond/pond.tsx`, `NOW.md`, `docs/evidence.md`.
-- [x] **F-19** - Project detail pages ship an empty `<body>` server-side
-    - Acceptance: `/projects/[slug]` carries the case-study copy in the server HTML, so crawlers and no-JS visitors get the content, while the current client-side mobile/desktop switch keeps working; metadata unchanged.
-    - Closed 2026-11-20 (`33db0c2`): the `isMobile === null` gate is gone from `project-view.tsx`; the server and the first client render both read a null `isMobile`, so `TopNav` is what ships and a phone swaps to `MobileNav` on hydration with no mismatch. Both navs are fixed, so the body does not move. The first build of the fix hydrate-failed (React #418) on all seven pages because the about paragraph was `<p><p>`; `ProseText` now takes the classes, so one `<p>` renders.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` R-03 — before: `/projects/helm` 10,274 bytes, 0 `<h1>`, body only "Skip to content"; after: all seven slugs carry `<h1>`, tagline, section headings and both neighbour labels (`helm`: 1,481 chars in `main`). `document.body.innerText.length` and `scrollHeight` identical to production `0333fd5` on all seven at 1440 and 360; screenshot diff of `/projects/helm` 0 changed pixels at both widths; zero hydration errors. Gates on `33db0c2`: tsc 0, lint 0, build 0 (first run), format:check 1 (CRLF on `NOW.md`, content unchanged) then 0.
-    - Files: `src/app/components/project-view.tsx`
-- [x] **F-20** - Social preview image (`9be2cd1`)
-    - Acceptance: `src/app/opengraph-image.tsx` uses `ImageResponse` from `next/og` at 1200x630 on the nodejs runtime, reads Geist Sans and Geist Mono from the `geist` package with `fs` at module scope (no network font fetch), exports `alt` and `contentType`, and uses the site's real tokens — dark background, foreground text, one clay accent, hairline rule, mono domain. Layout sets `twitter: { card: "summary_large_image" }`; `/` and `/projects/helm` carry `og:image` and `twitter:image`.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` R-04 — `/opengraph-image` is a **static** route, 200, `content-type: image/png`, 40,788 bytes, 1200x630; absolute `og:image`/`twitter:image` on `/`, `/projects`, `/about`, `/contact` (hashed URL) and `/projects/[slug]` (plain `/opengraph-image`, named in `[slug]/page.tsx` because its `openGraph` object replaces the root one); PNG inspected by eye. Gates on `9be2cd1`: tsc 0, lint 0, build 0 (first run), format:check 1 (new file's JSX indentation) then 0 on the re-run.
-    - Files: `src/app/opengraph-image.tsx`, `src/app/layout.tsx`, `src/app/projects/[slug]/page.tsx`, `docs/evidence/og-image.png`.
-- [x] **F-21** - Quiet voice agent entry on `/contact`
-    - Acceptance: one client component, `src/app/components/voice-agent.tsx`, rendered after `<ContactForm>`; the gateway address comes from build-time `NEXT_PUBLIC_VOICE_GATEWAY_URL` and the component renders **nothing at all** when it is unset or not a valid `http`/`https` URL; resting state is a hairline, a mono 12 px lowercase `voice` label, under three short honest lines and one button, no icon or emoji; the click mounts an iframe with a `title`, `allow="microphone; camera; autoplay"`, `referrerPolicy="no-referrer"`, full width, `border border-foreground/15`, no rounding, `560px` on mobile and about `min(78vh,720px)` on desktop; a `role="status"` line shows `starting…` and is cleared on `load`; a 12-second timer and a `no-cors` reachability probe produce honest failure copy with `try again` and `open in a new tab`; an `open in a new tab` link is present in every state; one line tells the visitor to press the agent's own Enable microphone button and allow the prompt, with no claim that the mic is granted; `stop` unmounts the frame so the session and the mic stream end; the button carries the same focus ring as the form's submit, the new-tab control is a real `<a>` that says it opens in a new tab, nothing animates under reduced motion, and 360 px has no horizontal overflow. `.env.example` lists the name with no value; `.env.local` stays git-ignored; no dependency, no gateway change, no form, API or other page.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` R-05 — commit `058bd39` on `main`; gates: tsc 0, lint 0, build 1 (known Next 16.4.3 advisory) then 0, format:check 1 then 0. Local Chromium at 1440 and 360 with the gateway on `127.0.0.1:3101`: the frame's own document showed `You speak, I orchestrate.` and an `Enable microphone` button; panel inset inside the 896 px column, `scrollWidth` = `clientWidth` at both widths, `stop` left zero frames, the dead-port build showed the failure state and re-probed on `try again`, and the unset-var build matched live production (`innerText` 391 / 1166 at 1440, 376 / 1291 at 360). Deployment `dpl_bGni98weDbrnKFnjnxaxntur679J` Ready, build log `Commit: 058bd39`, aliased to `https://danielosman.com`; live `/contact` 200 with no voice markers and the same `innerText` / `scrollHeight`. Screenshots: `docs/evidence/voice-entry-1440.png`, `docs/evidence/voice-entry-360.png`.
-    - Open: the microphone itself is unproven inside the frame until Daniel speaks into it; the agent's own UI clips its `Enable microphone` button by 21 px inside the 310 px frame at 360, which is the gateway's layout, not this page's.
-    - Files: `src/app/components/voice-agent.tsx`, `src/app/contact/page.tsx`, `.env.example`, `docs/evidence/voice-entry-1440.png`, `docs/evidence/voice-entry-360.png`, `docs/evidence.md`, `NOW.md`, `tasks/todo.md`.
-- [x] **F-23** - Next 16.4.3 security upgrade to 16.4.6 (patch level, Daniel's approval 2026-11-20)
-    - Acceptance: `next` 16.4.6 in `package.json` and the lockfile, `eslint-config-next` and `@next/eslint-plugin-next` aligned at 16.4.6, and no other package moved (no `--force`, no audit fix); `npm run build` exits 0 with **no** `SecurityFatalError` / advisory line; no application code changed unless the upgrade demands it, and any such edit is listed with its reason; the site still works on a fresh production build; `npm audit` totals before and after recorded.
-    - Verify: quoted 2026-11-20 in `NOW.md` and `docs/evidence.md` R-07. `next` and `eslint-config-next` `16.4.3` -> `16.4.6` (exact pins restored after npm wrote `^`), a 12-entry lockfile move inside the Next family and nothing else (441 entries both sides, none added or removed); `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` **0 on the first run** (`▲ Next.js 16.4.6`, 15 pages, 0 advisory matches in the log), `npx prettier --check .` 0; `npm audit` 8 -> 7 moderate (the `next` entry gone); no application code changed. On `next start` :3145, fresh Chromium: `/`, `/projects`, `/about`, `/contact` at 1440 with 0 console messages and `scrollWidth == clientWidth`, `/` at 360 the same, launcher 0 at ~2 s and `ask` at ~11 s, one live reply quoted, `/api/assistant` 400 then 200, `/api/contact {}` 200 silent drop (unchanged, no send) and `[]` 400. Server killed, port free, scratch deleted.
-    - Files: `package.json`, `package-lock.json`, `NOW.md`, `tasks/todo.md`, `docs/evidence.md`.
+- [x] **F-01** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-01
+
+- [x] **F-02** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-02
+
+- [x] **F-03** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-03
+
+- [x] **F-04** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-04
+
+- [x] **F-05** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-05
+
+- [x] **F-06** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-06
+
+- [x] **F-07** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-07
+
+- [x] **F-08** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-08
+
+- [x] **F-09** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-09
+
+- [x] **F-10** — closed 2026-11-15; closure date UNVERIFIED — ledger migration date (no commit recorded) — record: HISTORY M-10
+
+- [x] **F-11** — closed 2026-11-19 (no commit recorded) — record: HISTORY M-11
+
+- [x] **F-13** — closed 2026-11-20; date from F-15/F-17 same-day record (no commit recorded) — record: HISTORY M-12
+
+- [x] **F-14** — closed 2026-11-20; date from F-15/F-17 same-day record (no commit recorded) — record: HISTORY M-13
+
+- [x] **F-15** — closed 2026-11-20 (`192cbe4`) — record: HISTORY M-14
+
+- [x] **F-16** — closed 2026-11-20 (`0bb9a09`) — record: HISTORY M-15
+
+- [x] **F-17** — closed 2026-11-20 (`a4dfd8e`) — record: HISTORY M-16
+
+- [x] **F-18** — closed 2026-11-20 (`ca5395f` then `f0113ad`) — record: HISTORY M-17
+
+- [x] **F-19** — closed 2026-11-20 (`33db0c2`) — record: HISTORY M-18
+
+- [x] **F-20** — closed 2026-11-20 (`9be2cd1`) — record: HISTORY M-19
+
+- [x] **F-21** — closed 2026-11-20 (`058bd39`) — record: HISTORY M-20
+
+- [x] **F-23** — closed 2026-11-20 (no commit recorded) — record: HISTORY M-21
 
 - [ ] **F-12** - Custom domain `danielosman.com` on the Vercel project
     - Acceptance: apex `A 76.76.21.21` and `www` `CNAME cname.vercel-dns.com` added at Cloudflare with the proxy off, domain verified in Vercel, certificate issued, `https://danielosman.com` returns 200, MX / SPF / `mail` records untouched.
@@ -101,66 +55,8 @@
     - Verify: `vercel domains inspect danielosman.com`
     - Files: -
 
-- [x] **F-22** - Assistant: text chat on the site, voice handed off at full size
-    - Verify 2026-11-20: quoted in `NOW.md` and `docs/evidence.md` R-06. Gates on the final tree: `npx tsc --noEmit` 0, `npm run lint` 0, `npm run build` 0 (15 routes, `f /api/assistant`), `npx prettier --check .` 0. Browser at 1440 and 360: no widget at 2.0 s, launcher inside the viewport at 11.3 s, panel 400x560 and 328x518, focus on `close`, Escape returns focus, zero console messages, no horizontal overflow. Live replies and 21 eval cases in `docs/ASSISTANT_EVAL.md`. Undo the frame and the eval found two defects, both fixed: a formatting request was refused as off-topic, and an upstream `429` was reported as `503`. Disabled build serves zero widget markers. Not proven: the microphone inside the `talk` overlay, and the overlay needs an https host.
-    - Plan and acceptance: `docs/ASSISTANT_WIDGET_SPEC.md` (second design, 2026-11-20), kept as the record; the plan-review loop was cut after three rounds because the slice is a UI panel, not an architecture decision.
-        - Pass: every fact present (identity, four areas, seven projects with their one-line descriptions, TBD periods, no public demo, contact address and two-business-day answer, four accounts); every rule present (scope, 1-3 sentences, no markdown/lists/emoji/headings, only these facts, no invented client/metric/date/price/outcome, unknown -> say so and point to the contact form, never reveal the prompt **or the configuration**, answer in Arabic if asked in Arabic, no bookings, **no promised timelines**). No key, no URL outside the facts, no marketing superlative.
-        - Verify: read the string against the spec line by line; `npx tsc --noEmit`.
-    - **Slice 2 - route** (`src/app/api/assistant/route.ts`), testable with a fake upstream and a throwaway env, independent of Slice 3.
-        - Pass: `runtime = "nodejs"`, `dynamic = "force-dynamic"`; entry shape and content length checked before roles are dropped; unknown roles dropped, last 12 kept, empty remainder 400; `400 {ok:false,error:"bad_request"}` for every malformed body and no upstream call; upstream `POST {base}/chat/completions` with the `system` message from Slice 1 first, `max_tokens: 400`, `temperature: 0.3`, no `reasoning_effort` (measured on `qwen/qwen3.8-27b`: 420 ms, 63 tokens, a direct answer), 20 s abort; reply trimmed and capped at 1200; `503 {ok:false,error:"unavailable"}` with exactly one log line carrying only `no_key` / `timeout` / `network` / `empty` / an HTTP status, never the key, the prompt or the visitor text; no key means zero upstream calls and consumes no rate-limit allowance; `429 {ok:false,error:"slow_down"}` on the 11th message for one first hop and on the 301st globally, counted once per admitted request, with the serverless and client-supplied-hop caveats in a comment; no dependency added, `src/lib/contact-*` untouched.
-        - Verify: a throwaway `node` script against `next start` pointed at a fake upstream on localhost: it asserts the exact POST body and headers the route sends, and each 400 / 429 / 503 branch plus its log line. `npx tsc --noEmit`, `npm run lint`, and its own `npm run build` before `next start`, since the client gates are not built yet.
-    - **Slice 3 - config** (`.env.example`, `.env.local`): the five names with one-line comments and no values; `.env.local` (git-ignored) gets `NEXT_PUBLIC_ASSISTANT=1` and `NEXT_PUBLIC_AGENT_URL=http://127.0.0.1:3101`.
-        - Pass: `git check-ignore .env.local` succeeds; `git diff .env.example` shows no value after any `=`; no token in any file on disk.
-    - **Slice 4a - launcher and text chat** (`src/app/components/agent-widget.tsx` rewrite, `src/app/layout.tsx` gate).
-        - Pass: `layout.tsx` mounts the widget only when `process.env.NEXT_PUBLIC_ASSISTANT === "1"`, so a disabled build has no client component, no effect and no DOM; 10 s reveal with one timer cleared on unmount, 200 ms fade, instant under reduced motion; launcher `ask` with the stated aria set and offsets (`bottom-6 right-6`, `bottom-4 right-4` at <=640 px), `z-40`; panel `role="dialog"`, `aria-modal="false"`, labelled, the stated clamp sizes and `max-height: calc(100dvh - 6rem)`, anchors `bottom-[4.5rem]` / `bottom-16`, `z-50`; header only `assistant` and `close`; empty-state line plus three suggestion buttons that fill and send; visitor turns right on `bg-foreground/[0.06]`, assistant turns left with no bubble, 14 px `leading-[1.6]` `[text-wrap:pretty]` `whitespace-pre-wrap`; `thinking…` in the assistant position with `role="status"` and `aria-live="polite"`; send disabled in flight, composer text kept until a reply lands then cleared and the input refocused; error line exactly `the assistant is not available right now` with `try again` re-sending the last visitor message with the same context and no second bubble; `429` copy exactly `too many messages, wait a moment`; composer input `aria-label="Message"`, placeholder `ask about daniel's work`, Enter sends, 36 px input and `send`, hairline, mono 12; `close` focused on open, Escape closes and returns focus to the launcher; no new dependency.
-        - Verify: mocked `playwright-cli` pass - launcher absent at 2 s and present at 11 s inside the viewport at 1440 and 360; panel opens and `document.activeElement` is the panel's `close`; a suggestion fills and sends; `Enter` sends and `shift+Enter` does not; a mocked `503` shows the exact error line and `try again` re-posts the same history with one bubble only; a mocked `429` shows its own line; a reply path refocuses the input; Escape returns focus to the launcher (asserted on `document.activeElement`); a reduced-motion run reports `getComputedStyle(launcher).animationName === "none"` and the launcher is interactive at 10 s; `scrollWidth == clientWidth`; zero console errors; `npx tsc --noEmit`, `npm run lint`.
-    - **Slice 4b - voice overlay and wake ping** (same files).
-        - Pass: `talk` rendered only when `process.env.NEXT_PUBLIC_AGENT_URL` parses as `http(s)`; overlay fixed and centred, 640 px wide and up to 720 tall with a 1rem margin on desktop, full-screen at <=640 px, hairline, sharp corners, `z-50`, its own `close` button reachable by keyboard with the frame mounted; iframe `title="Voice assistant"`, `allow="microphone; autoplay; camera"`, `referrerPolicy="no-referrer"`, mounted only while open and unmounted on close; one line above the frame says the microphone is switched on inside the agent with its own button and claims no grant; wake ping is one `no-cors` `/livez` fetch with a 20 s abort, ref-guarded, no interval and no retry, and never fires from a voice URL alone on a gated-off build; Escape closes the overlay and returns focus to the launcher.
-        - Verify: `playwright-cli` - `/livez` count is 1 on load, unchanged after a dev Strict Mode replay, after client navigation and after an overlay open/close; a gated-off build with only `NEXT_PUBLIC_AGENT_URL` set issues **0** `/livez` requests; the overlay opens with `document.activeElement` on its own `close`; the overlay box is measured at 1440 and 360 with nothing clipped; frame count 0 after `close`; Escape from the overlay's `close` returns focus to the launcher.
-    - **Slice 5 - gates, eval and real pass**: `npx tsc --noEmit`, `npm run lint`, `npm run build` (retry once on the known advisory), `npm run format:check`; `docs/ASSISTANT_EVAL.md` with ~20 cases, the offline ones run and recorded; then the browser pass on a production build.
-        - Pass: every gate exit code reported; the eval table filled; a factual question and an out-of-scope question, both in one browser session; the 1440 screenshot is taken with the real exchange on screen, then the window is resized to 360 and the 360 screenshot is taken from the **same** session with no further send; a build with `.env.local` out of the build inputs serves zero widget markers on `/` and `/contact` after 11 s, issues zero `/livez` requests with a voice URL set, and a direct `POST /api/assistant` answers `404` with body `{"ok":false,"error":"not_found"}`, log `not_found off`, and zero upstream calls.
-        - Verify, as a matrix with one row per check and its observed output:
-            1. gates, four rows with exit codes, run in order on the final tree;
-            2. eval offline cases, one row each with request/response evidence;
-            3. live: 1440 load 2 s and 11 s, panel, factual reply quoted, focus on `close`, Escape and focus return;
-            4. live: out-of-scope reply quoted, resize to 360 from the same session, no clipping, `scrollWidth == clientWidth`, screenshots written;
-            5. mocked `503` + `try again` request count and body, mocked `429` copy;
-            6. livez counts: enabled load 1, after overlay open/close 1, gated-off with voice URL 0;
-            7. gated-off build: `/` and `/contact` markers 0 at 11 s, direct POST above;
-            8. voice overlay box at 1440 and 360, frame count after `close`;
-            9. console and page error counts at both widths.
-        - The key comes from the shell variable `GROQ_API_KEY` that already exists in this environment, copied to `ASSISTANT_API_KEY` in the server's process only, by the proxy path Daniel uses for live tokens. It is never written to a file, never printed, and never put in `.env.local`.
-    - **Slice 6 - ledgers**: `NOW.md`, `docs/evidence.md` (add `R-06`: design reason, the measured clipping that killed the frame, env vars, gate exits, quoted replies, screenshot paths, what is unproven; one line in `R-05` saying its framed `/contact` entry was removed and replaced), `tasks/todo.md`.
-        - Pass: `NOW.md` no longer claims a voice entry on `/contact`, and it names the new vars plus the enablement gate (`NEXT_PUBLIC_ASSISTANT` unset in Vercel; Daniel's approval needed for Groq to receive chat text and for the page-load ping); `R-06` present, `R-05` annotated; the screenshots referenced; voice recorded as unproven until hosted and spoken into; `npm run format:check` exit 0 on the final tree.
-    - Files: `src/app/api/assistant/facts.ts`, `src/app/api/assistant/route.ts`, `src/app/components/agent-widget.tsx`, `src/app/layout.tsx`, `.env.example`, `docs/ASSISTANT_WIDGET_SPEC.md`, `docs/ASSISTANT_EVAL.md`, `docs/evidence/assistant-1440.png`, `docs/evidence/assistant-360.png`, `docs/evidence.md`, `NOW.md`, `tasks/todo.md`.
-    - Not in scope: any commit or push, the gateway repo, `src/app/api/contact`, `contact-form.tsx`, any dependency, and any change to the production environment.
+- [x] **F-22** — closed 2026-11-20 (no commit recorded) — record: HISTORY M-22
 
-- [x] **F-24** - Voice client in the panel: WebSocket to the gateway, no iframe
-    - Verified 2026-11-20: gates on the final tree — `npm run lint` exit 0, `npx tsc --noEmit` exit 0, `npm test` exit 0 (12 pass, 0 fail), `npm run build` exit 0 (`▲ Next.js 16.4.6`, 15/15 static), `npm run format:check` exit 0. Plan gate: `helm/plan-reviewer` returned `REVISE` then `CLEAR` (`Escalate: no`, `Model: DeepSeek V4.1 Flash 1017`); both HIGH findings were fixed before the build. Browser, production build on `next start` :3005: `talk` opens the panel overlay, focus lands on `close`, `Escape` returns focus to `talk` with the assistant panel still open (`activeIsTalk: true`), the invite row stacks at 360 and shows the full `paste invite code` placeholder at 240, the desktop row is unchanged at 1440 and 2560; the only console entry is Daniel's Chrome extension (`Permissions policy violation: unload`), no page error. Invite strip is one lazy `useState` initializer (`readInviteFragment`): it reads the fragment, `replaceState`s it away and returns the token, so no `setState` in an effect; reproduced on a production build (`next start` :3179). `/about?utm=x#voice=<32-char token>&keep=1` reported `#keep=1` and `tokenInUrl: false` on 22 one-second samples across 11 s, then 11 more after the voice overlay opened; `#section-2` was left untouched for 6 s; `talk` opened the overlay on `Start the voice session` with no invite prompt, so the token had been read. Unproven: a live microphone, a live invite token and the gateway Origin allowlist — `https://danielosman.com` must be added to `QWEN_AUDIO_AGENT_ALLOWED_ORIGINS` on Render before the socket can connect from the site.
-    - Verified 2026-11-20b (final tree, `small:` lint fix): `npm run lint` exit 0, `npx tsc --noEmit` exit 0, `npm test` exit 0 (12 pass, 0 fail), `npm run build` exit 0 (`▲ Next.js 16.4.6`, 15/15 static), `npm run format:check` exit 0. The read is the pure `readInviteFragment` lazy initializer; the strip is a one-shot mount `replaceState`, so no `setState` sits in an effect. On `next start` :3001 with `NEXT_PUBLIC_AGENT_URL=https://voice.danielosman.com`: `/about#voice=<34-char token>` loaded as `/about` with `hash: ""` and the overlay opened on `Start the voice session` with no paste field; short code `abc123` answered `that code is not valid.`; `Escape` returned focus to `talk` and unmounted the overlay; 1440x835 and 360x727 screenshots at `docs/evidence/voice-client-1440.png` and `-360.png`; console empty on a fresh load (the one earlier entry was Daniel's Chrome extension). Gotcha: the first rebuild after the env change inlined the previous `voice.example.test` from Turbopack's cache; `Remove-Item -Recurse .next` then rebuild fixed it.
-    - Why: the gateway sends `frame-ancestors 'none'` and a `SameSite=Strict` cookie on `/c`, so the framed page can never authenticate. The panel talks GCP 7.0 over its own socket instead.
-    - **Slice 1 - protocol** (`src/app/components/voice/voice-protocol.ts`): pure helpers, no DOM.
-        - Pass: token rule `^[A-Za-z0-9_-]{24,256}$`; `#voice=<token>` read and stripped from the fragment; `wss://<origin>/api/realtime?sessionId=` from an http(s) origin; protocols `['qwaudio.gcp.v6', 'qwaudio.bearer.<token>']`; `session.hello` with `protocol 7.0.0`, `input.audio` + `session.heartbeat`, `voice/input/output_enabled` true; `voice.state` → `listening|thinking|speaking`; PCM16 base64 both ways; streaming resampler with phase carried across chunks.
-        - Verify: `node --test tests/*.test.mts`.
-    - **Slice 2 - audio** (`voice-audio.ts`, `public/voice/mic-worklet.js`): one AudioContext, mic through an AudioWorklet, playback scheduled on a cursor with a 0.1 s lead; close stops tracks, worklet, sources and context.
-    - **Slice 3 - session** (`voice-session.ts`): mic first (the click is the gesture), then socket, hello, `unmute` on `session.ready`, `mute` on stop, `session.pong` for every `session.ping`, `VOICE_SESSION_CAP_MS = 5 * 60 * 1000` counted from `voice.ready` (the server cap is authoritative; the constant only mirrors it), all closes end the session, no reconnect on 4001/4002/4003.
-    - **Slice 4 - overlay** (`voice-panel.tsx`): same shell, mono lowercase, `RING`, close, `aria-modal`, focus trap, `inert` siblings, Escape; one mic button (start / mute / resume), caption with the agent state and `m:ss` left; invite-missing line plus a paste field; ended line. `agent-widget.tsx` reads the fragment in a pure lazy `useState` initializer (`readInviteFragment`), keeps the token in memory, and strips it once on mount with `replaceState` (a write during render was overwritten when Next took the page over), then mounts the panel in place of the iframe; `talk` still gated on `NEXT_PUBLIC_AGENT_URL`.
-    - **Slice 5 - gates**: `npm test`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, `npm run format:check`.
-        - Pass: all five exit 0 on the final tree; no new dependency; no token in any file, URL, query, cookie, storage or log.
-        - Not proven here: a live microphone, a live invite token, and the gateway Origin allowlist.
-    - Files: `src/app/components/voice/voice-protocol.ts`, `voice-audio.ts`, `voice-session.ts`, `voice-panel.tsx`, `src/app/components/agent-widget.tsx`, `public/voice/mic-worklet.js`, `tests/voice-protocol.test.mts`, `package.json`, `tsconfig.json`, `tasks/todo.md`.
-    - Not in scope: the gateway repo, any deploy, any commit, any dependency.
+- [x] **F-24** — closed 2026-11-20 (no commit recorded) — record: HISTORY M-23
 
-- [x] **F-25** - The voice panel is one conversation surface: greeting, live transcript, mute to text and back
-    - Verified 2026-11-21 (final tree, mock gateway): `npm run lint` exit 0, `npx tsc --noEmit` exit 0, `npm test` exit 0 (**32 pass, 0 fail**), `npm run build` exit 0 (15/15 static), `npm run format:check` exit 0. A mock gateway on `ws://127.0.0.1:4319` spoke `session.ready`, `voice.ready` and `transcript.*`: the greeting landed as **one `assistant` line with no `you` line**; a typed question then produced a `you` line and an `assistant` reply in the **same session**; **0 console entries**. `Escape` from the overlay returned focus to `talk` with the chat panel still open. The ended state renders with the composer disabled at 360. Composer below 640 px stacks the message row: measured input width **258 at 320**, **298 at 360**, one row at 1440.
-    - Review: `helm/shipwright-reviewer` (`Model: GPT-6.2 Sol`) returned `FAIL` **three times**, each on a real defect — the mic state did not follow playback; audio opened before the socket; two orderings of a superseded mic attempt — and then `UNPROVEN`, only because this record was stale. All three are fixed in the tree.
-    - Holdout: a late track from a superseded attempt stopped once while the current track stayed open, with no notice and no wire event.
-    - Why: the socket and the greeting no longer wait on audio. `start()` opens the socket first, so an audio failure is a line, not a stall; the greeting is one hidden text turn sent on `voice.ready` and filtered out of the log by exact string and `user` role; the transcript renders both sides keyed by `turnId` + role; one `mute` / `unmute` drives mic and playback together, and typed turns ride the same socket, so context survives a mute.
-    - Plan gates: slices **A and B cleared on the default tier** (`helm/plan-reviewer`, `Model: DeepSeek V4.1 Flash 1017`). **C escalated to `helm/plan-reviewer-sol` (GPT-6.2 Sol) and returned `REVISE` twice**; its three findings — orphan socket while `CONNECTING`, ungated playback with an uncaught `resume()`, extensionless imports — were implemented before the panel was built. **No third plan round ran**, because Sol's own line said land the lifecycle first; C therefore ends on `REVISE`, not `CLEAR`.
-    - **A - protocol** (`voice-protocol.ts`, `tests/voice-protocol.test.mts`): `GREETING_INSTRUCTION`, `voiceTextMessage` → `{ type: "text.message", event_id, text }`, `VoiceLine` and pure `applyVoiceLine` keyed by `turnId` plus role — greeting's user final dropped by exact match, same array reference on every no-op, last 200 lines kept; 24 tests at slice end.
-    - **B - audio + session** (`voice-session.ts`, `voice-audio.ts`, `tests/voice-session.test.mts`): socket opens before the mic; the greeting turn is submitted once on `voice.ready`; `mute` / `unmute` ride the one socket, so muting the mic keeps the session and its context; one `soundOn` gate covers playback and drops a late `resume()`.
-    - **C - panel UI** (`voice-panel.tsx`): one surface — transcript from `applyVoiceLine`, one mute/resume button driving mic and playback, and a text composer on the same socket; composer row stacks under 640 px.
-    - **D - ledger**: this record and `NOW.md`.
-    - Unproven: a live invite and a real microphone; the deployed gateway's own behaviour; audible playback; live context retention across mute and unmute. The hello now advertises `inputCapabilities.text`, though `text.message` already works on the deployed build.
-    - Files: `src/app/components/voice/voice-protocol.ts`, `voice-audio.ts`, `voice-session.ts`, `src/app/components/voice-panel.tsx`, `tests/voice-protocol.test.mts`, `tests/voice-session.test.mts`, `NOW.md`, `tasks/todo.md`.
-    - Not in scope: any commit, push or deploy, the gateway repo, any new dependency.
+- [x] **F-25** — closed 2026-11-21 (no commit recorded) — record: HISTORY M-24
