@@ -59,4 +59,10 @@
 
 - [x] **F-24** — closed 2026-11-20 (no commit recorded) — record: HISTORY M-23
 
-- [x] **F-25** — closed 2026-11-21 (no commit recorded) — record: HISTORY M-24
+- [x] **F-25** - closed 2026-11-21 (no commit recorded) - record: HISTORY M-24
+
+- [x] **F-26** - fit-cv portfolio entry with live front door link - closed 2026-12-20 (browser-passed before tick; this commit carries the entry)
+    - Acceptance: one appended `fit-cv` entry (index 08, existing 01-07 untouched, not featured, no `page` so the card links out) with `link` = verified live Pages URL https://daniel-osman.github.io/fit-cv/ (fit-cv run 50640599154 success; live 200 + title in the fit-cv ledger); new "Open source" status + exhaustive statusNotes entry (every existing note denies public release, so none fitted a shipped PyPI project); visibly labelled placeholder thumb; /projects card href is the Pages URL.
+    - Verify: `npx tsc --noEmit` 0 → `npm run lint` 0 → `npm run build` 0 → browser pass on `next start` (`link "fit-cv"` /url: https://daniel-osman.github.io/fit-cv/). `npm run format:check` 1 on pre-existing untouched HISTORY/m20-m01.md + HISTORY/m24-m21.md only (touched files prettier-check 0) - recorded in evidence, not repaired here. Evidence: docs/evidence.md F-26 section.
+    - Files: src/app/data/projects.ts, src/app/data/status.ts, src/app/components/projects-view.tsx (link fallback + external click pass-through; the link field rendered nowhere before), public/projects/fit-cv/preview.svg, docs/evidence.md, tasks/todo.md, NOW.md.
+    - Harness note: PowerShell execution policy blocks npm.ps1/npx.ps1 shims on this box → npm.cmd/npx.cmd used throughout; the portfolio writer lock lapsed during the 11-minute npm ci and was re-taken, never forced.

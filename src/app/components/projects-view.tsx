@@ -16,7 +16,7 @@ const GLIDE = 0.18; // share of the remaining distance the strip covers each fra
 const stripProjects = [...projects].reverse();
 
 function projectHref(project: Project) {
-    return project.page ? `/projects/${project.slug}` : null;
+    return project.page ? `/projects/${project.slug}` : (project.link ?? null);
 }
 
 /**
@@ -247,6 +247,9 @@ function StripTile({
                     event.button !== 0
                 )
                     return;
+                // External destinations (project.link) navigate natively;
+                // only in-site case studies go through the router transition.
+                if (/^https?:/.test(href)) return;
                 event.preventDefault();
                 sessionStorage.setItem(LAST_PROJECT_KEY, project.slug);
                 onOpen(href);

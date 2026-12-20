@@ -15,4 +15,6 @@ export const statusNotes: Record<ProjectStatus, string> = {
         "A product and systems concept. No shipped marketplace, live users or transaction volume is claimed.",
     "Workflow prototype":
         "A personal workflow prototype. It is not a public product and no usage metrics are claimed.",
+    "Open source":
+        "Publicly released open-source software. Claims are limited to what the repository, releases and evaluation results show.",
 };

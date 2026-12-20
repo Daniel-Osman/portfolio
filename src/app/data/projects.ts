@@ -14,7 +14,8 @@ export type ProjectStatus =
     | "Internal workflow"
     | "Client work"
     | "Architecture concept"
-    | "Workflow prototype";
+    | "Workflow prototype"
+    | "Open source";
 
 export type Project = {
     slug: string;
@@ -27,7 +28,7 @@ export type Project = {
     /** Show on list cards, detail pages and teasers. */
     status: ProjectStatus;
     role: string;
-    /** Optional public destination. No project has a verified demo URL yet. */
+    /** Optional public destination. Set only with a verified live URL. */
     link?: string;
     thumb: string;
     /** True while the supplied artwork is a layout-only placeholder. */
@@ -310,6 +311,20 @@ export const projects: Project[] = [
                 },
             ],
         },
+    },
+    {
+        index: "08",
+        slug: "fit-cv",
+        name: "fit-cv",
+        description:
+            "Open source - local-first Python CLI that compiles a one-page resume from a YAML profile and job description, every claim traceable to evidence. v0.1.1 on PyPI, offline eval 5/5.",
+        tech: ["Python", "Typst", "Typer"],
+        year: "2026",
+        status: "Open source",
+        role: "Design, implementation and evaluation",
+        link: "https://daniel-osman.github.io/fit-cv/",
+        thumb: "/projects/fit-cv/preview.svg",
+        thumbIsPlaceholder: true,
     },
 ];
 
